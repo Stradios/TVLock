@@ -17,8 +17,8 @@ android {
         applicationId = "com.tvlock.app"
         minSdk = 23
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     signingConfigs {
@@ -62,6 +62,4 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
-    // Draws the QR code for the Ko-fi link.
-    implementation("com.google.zxing:core:3.5.3")
 }
