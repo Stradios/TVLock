@@ -55,6 +55,7 @@ class AppLockService : AccessibilityService() {
     private val store by lazy { PinStore(this) }
     private val handler = Handler(Looper.getMainLooper())
     private var keyboardPackages: Set<String> = emptySet()
+    private var guardedPackages: Set<String> = emptySet()
 
     // When the TV goes to standby, every locked app needs the PIN again.
     private val screenOffReceiver = object : BroadcastReceiver() {
@@ -66,6 +67,7 @@ class AppLockService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        guardedPackages = SystemGuard.packages(this)
         keyboardPackages = try {
             val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             imm.enabledInputMethodList.map { it.packageName }.toSet()
@@ -88,7 +90,9 @@ class AppLockService : AccessibilityService() {
         if (pkg == packageName || pkg in IGNORED_PACKAGES || pkg in keyboardPackages) return
 
         foregroundPackage = pkg
-        if (store.isLocked(pkg)) {
+        // Settings, App info (Force stop) and uninstall always need the PIN, so TV Lock
+        // cannot be switched off by a child. Other apps follow the list in the app.
+        if (pkg in guardedPackages || store.isLocked(pkg)) {
             if (unlockedPackage != pkg) showLockScreen(pkg)
         } else {
             // The person moved on to a different app, so the next visit to a locked app asks again.

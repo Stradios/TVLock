@@ -24,6 +24,14 @@
         android:textColor="@color/text_secondary"
         android:textSize="16sp" />
 
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="@string/guard_note"
+        android:textColor="@color/text_secondary"
+        android:textSize="16sp" />
+
     <LinearLayout
         android:id="@+id/statusBox"
         android:layout_width="match_parent"

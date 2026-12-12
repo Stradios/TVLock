@@ -19,6 +19,7 @@
 
     <!-- App list -->
     <string name="list_subtitle">Choose which apps need a PIN to open. Press OK on an app to turn its lock on or off.</string>
+    <string name="guard_note">Settings, App info (Force stop) and uninstall always ask for the PIN, so TV Lock cannot be switched off.</string>
     <string name="loading_apps">Loading apps…</string>
     <string name="state_locked">Needs PIN</string>
     <string name="state_open">Open</string>

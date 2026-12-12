@@ -128,6 +128,10 @@ class AppListActivity : Activity() {
         leftForSettingsAt = SystemClock.elapsedRealtime()
         for (candidate in listOfNotNull(primary, fallback)) {
             try {
+                // The PIN was just entered, so do not ask for it again on the screen we open.
+                candidate.resolveActivity(packageManager)?.packageName?.let {
+                    AppLockService.unlockedPackage = it
+                }
                 startActivity(candidate.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 return
             } catch (e: Exception) {
@@ -160,10 +164,12 @@ class AppListActivity : Activity() {
         val pm = packageManager
         val locked = store.lockedPackages()
         val found = LinkedHashMap<String, AppEntry>()
+        // Settings, App info and uninstall are always protected, so they are not listed.
+        val guarded = SystemGuard.packages(this)
 
         fun add(info: ResolveInfo) {
             val pkg = info.activityInfo?.packageName ?: return
-            if (pkg == packageName || found.containsKey(pkg)) return
+            if (pkg == packageName || pkg in guarded || found.containsKey(pkg)) return
             val label = info.loadLabel(pm)?.toString() ?: pkg
             found[pkg] = AppEntry(pkg, label, info.loadIcon(pm), pkg in locked)
         }
@@ -171,7 +177,6 @@ class AppListActivity : Activity() {
         for (category in listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER)) {
             queryActivities(Intent(Intent.ACTION_MAIN).addCategory(category)).forEach { add(it) }
         }
-        queryActivities(Intent(Settings.ACTION_SETTINGS)).firstOrNull()?.let { add(it) }
 
         return found.values.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label })
     }

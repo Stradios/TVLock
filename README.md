@@ -43,14 +43,14 @@ The status box at the top turns green when everything is switched on.
 - Leaving the app and opening it again asks for the PIN again. So does standby.
 - 5 wrong PINs in a row pauses entry (30 s, then longer).
 - The PIN is stored as a salted hash, not as plain text.
-- There is no PIN recovery. If you forget it: uninstall and reinstall TV Lock.
-- Tip: also lock **Settings** in the list, so your kid cannot switch the service off.
+- There is no PIN recovery. If you forget it, Settings is locked too, so remove TV Lock from a computer with ADB: `adb uninstall com.tvlock.app`.
+- **Settings, App info (Force stop) and uninstall always ask for the PIN** (from version 1.1). A child cannot force-stop TV Lock or turn off its service without the code. These screens are not shown in the app list because they cannot be turned off.
 
 ## Limits
 
 This is a simple lock, not unbreakable security:
 
-- A kid who can open Settings can disable the service or uninstall TV Lock. Lock the Settings app and, if your TV allows it, restrict installs/uninstalls.
+- Settings, App info and uninstall are protected, but other ways to remove an app are not. For example, a store app such as Google Play can uninstall apps, so lock it in the list too. Anyone with ADB access to the TV can also uninstall TV Lock.
 - Some TV brands add their own restrictions on accessibility services or overlays. Standard Android TV and Google TV are the target.
 - Casting to the TV (e.g. from a phone) is not blocked.
 
