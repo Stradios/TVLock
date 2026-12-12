@@ -5,7 +5,7 @@ A simple PIN lock for apps on Android TV / Google TV. Pick apps (like YouTube) f
 
 ## Download
 
-1. Open the [latest release](https://github.com/Stradios/TVLock/releases/tag/V1).
+1. Open the [latest release](https://github.com/Stradios/TVLock/releases/latest).
 2. Under **Assets**, download **TV.Lock.apk**.
 3. Install it on your TV (see below).
 

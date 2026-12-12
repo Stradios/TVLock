@@ -2,7 +2,12 @@ name: Build APK
 
 on:
   push:
+    branches: [main]
+    tags: ['v*', 'V*']
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -18,7 +23,23 @@ jobs:
           gradle-version: 8.9
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
+      - name: Name the APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk TV.Lock.apk
       - uses: actions/upload-artifact@v4
         with:
           name: TVLock-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: TV.Lock.apk
+      # When a version tag (for example V1.1) is pushed, attach TV.Lock.apk to its release.
+      # If the release already exists (made on the GitHub website), the APK is added to it.
+      # Otherwise a release is created automatically.
+      - name: Publish to release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" TV.Lock.apk --clobber
+          else
+            gh release create "$TAG" TV.Lock.apk --title "TV Lock $TAG" --generate-notes
+          fi
