@@ -45,6 +45,7 @@ class AppListActivity : Activity() {
     /** True while one of our own screens (Change PIN) is open on top of this one. */
     private var inAppTrip = false
     private var checkingForUpdate = false
+    private var protectionComplete = false
     private var dialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,6 +56,8 @@ class AppListActivity : Activity() {
         }
         setContentView(R.layout.activity_app_list)
         store = PinStore(this)
+        // Opening the list means any earlier update has finished or was cancelled.
+        store.setRestoreAfterUpdate(false)
 
         statusText = findViewById(R.id.statusText)
         btnService = findViewById(R.id.btnService)
@@ -64,13 +67,9 @@ class AppListActivity : Activity() {
         recycler = findViewById(R.id.appList)
         recycler.layoutManager = LinearLayoutManager(this)
 
-        btnService.setOnClickListener {
-            openSystemScreen(
-                Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
-                Intent(Settings.ACTION_SETTINGS)
-            )
-        }
+        btnService.setOnClickListener { onServiceButton() }
         btnOverlay.setOnClickListener {
+            Toast.makeText(this, R.string.overlay_switch_in_settings, Toast.LENGTH_LONG).show()
             openSystemScreen(
                 Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
                 null
@@ -144,9 +143,11 @@ class AppListActivity : Activity() {
     private fun refreshStatus() {
         val serviceOn = AppLockService.isEnabled(this)
         val overlayOn = Settings.canDrawOverlays(this)
+        protectionComplete = serviceOn && overlayOn
 
-        btnService.visibility = if (serviceOn) View.GONE else View.VISIBLE
-        btnOverlay.visibility = if (overlayOn) View.GONE else View.VISIBLE
+        // Both buttons are always shown, so each permission can be switched on or off here.
+        btnService.setText(if (serviceOn) R.string.service_on else R.string.service_off)
+        btnOverlay.setText(if (overlayOn) R.string.overlay_on else R.string.overlay_off)
 
         when {
             !serviceOn -> {
@@ -162,6 +163,52 @@ class AppListActivity : Activity() {
                 statusText.setTextColor(getColor(R.color.ok))
             }
         }
+    }
+
+    /**
+     * With the one-time ADB permission the service is switched on or off right here.
+     * Without it, the Accessibility list opens and the person flips the switch there.
+     */
+    private fun onServiceButton() {
+        if (!AccessibilityToggle.canWrite(this)) {
+            openAccessibilityList()
+            return
+        }
+        if (!AppLockService.isEnabled(this)) {
+            applyServiceToggle(true)
+            return
+        }
+        dialog?.dismiss()
+        dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.turn_off_title)
+            .setMessage(R.string.turn_off_message)
+            .setPositiveButton(R.string.btn_turn_off) { _, _ -> applyServiceToggle(false) }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
+    }
+
+    private fun applyServiceToggle(enable: Boolean) {
+        if (!AccessibilityToggle.setEnabled(this, enable)) {
+            openAccessibilityList()
+            return
+        }
+        Toast.makeText(
+            this,
+            if (enable) R.string.service_turned_on else R.string.service_turned_off,
+            Toast.LENGTH_SHORT
+        ).show()
+        // Android needs a moment to start or stop the service before the state is right.
+        for (delay in longArrayOf(600L, 2000L)) {
+            btnService.postDelayed({ if (!isFinishing && !isDestroyed) refreshStatus() }, delay)
+        }
+    }
+
+    private fun openAccessibilityList() {
+        Toast.makeText(this, R.string.service_switch_in_settings, Toast.LENGTH_LONG).show()
+        openSystemScreen(
+            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
+            Intent(Settings.ACTION_SETTINGS)
+        )
     }
 
     private fun openSystemScreen(primary: Intent, fallback: Intent?) {
@@ -270,6 +317,9 @@ class AppListActivity : Activity() {
 
     private fun installApk(file: File) {
         val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+        // Android may switch the app lock service off during the update. Remember that it was on,
+        // so it can be switched back on afterwards (needs the one-time ADB permission).
+        store.setRestoreAfterUpdate(AppLockService.isEnabled(this))
         val install = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -288,7 +338,7 @@ class AppListActivity : Activity() {
                     store.setLocked(entry.packageName, entry.locked)
                 }
                 // With nothing to fix above the list, start with the first app selected.
-                if (btnService.visibility != View.VISIBLE && btnOverlay.visibility != View.VISIBLE) {
+                if (protectionComplete) {
                     recycler.post { recycler.getChildAt(0)?.requestFocus() }
                 }
             }

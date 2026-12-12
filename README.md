@@ -53,6 +53,31 @@ TV Lock looks at the latest release on GitHub when you open the app list. If the
 
 Press **Support on Ko-fi** in the app list to see a QR code and the link: https://ko-fi.com/stradiostv
 
+## Turning the app lock on and off
+
+The status box in the app list has two buttons that always show the current state:
+
+- **App lock service: ON/OFF**: the service that notices when a locked app opens. Turning it off pauses all locking, so it asks you to confirm first.
+- **Appear on top of apps: ON/OFF**: lets the PIN screen show on top of a locked app.
+
+Press a button to change it. Android decides how:
+
+- **Without the one-time step below**, TV Lock opens the matching system screen and you flip the switch there.
+- **With the one-time step below**, the service is switched on or off right inside TV Lock.
+
+## Keep protection on after updates (one-time ADB step)
+
+Android can switch the app lock service off when an app is updated, and an app cannot switch its own accessibility service back on unless you allow it once. Run this one time from your computer (TV connected with ADB):
+
+```
+adb shell pm grant com.tvlock.app android.permission.WRITE_SECURE_SETTINGS
+adb shell pm grant com.tvlock.app android.permission.SYSTEM_ALERT_WINDOW
+```
+
+After that, when you update from inside TV Lock, the service is switched back on by itself. If the second command is refused on your TV, skip it and use the **Appear on top of apps** button instead.
+
+Without this step everything still works, but after an update you may have to press **App lock service** (and **Appear on top of apps**) once to switch them on again.
+
 ## How it behaves
 
 - Opening TV Lock always asks for the PIN first.

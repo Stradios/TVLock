@@ -30,6 +30,20 @@
     <string name="btn_allow_overlay">Allow TV Lock to appear on top of apps</string>
     <string name="settings_unavailable">This screen is not available on your TV. See the README for another way.</string>
 
+    <!-- Protection toggles -->
+    <string name="service_on">App lock service: ON</string>
+    <string name="service_off">App lock service: OFF</string>
+    <string name="overlay_on">Appear on top of apps: ON</string>
+    <string name="overlay_off">Appear on top of apps: OFF</string>
+    <string name="service_switch_in_settings">Switch TV Lock on or off in this list.</string>
+    <string name="overlay_switch_in_settings">Switch TV Lock on or off on this screen.</string>
+    <string name="turn_off_title">Turn off the app lock?</string>
+    <string name="turn_off_message">Locked apps will no longer ask for the PIN until you turn it on again.</string>
+    <string name="btn_turn_off">Turn off</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="service_turned_on">App lock service turned on</string>
+    <string name="service_turned_off">App lock service turned off</string>
+
     <!-- Change PIN -->
     <string name="btn_change_pin">Change PIN</string>
     <string name="change_pin_verify_title">Enter your current PIN</string>

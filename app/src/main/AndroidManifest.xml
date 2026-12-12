@@ -15,6 +15,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Optional. Only active after a one-time "adb shell pm grant" command, see the README.
+         Lets the app switch its own app lock service on and off. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+
     <!-- Needed to list the apps installed on the TV (Android 11+ package visibility). -->
     <queries>
         <intent>
@@ -79,6 +83,15 @@
         <activity
             android:name=".AppListActivity"
             android:exported="false" />
+
+        <!-- Switches the app lock service back on after an in-app update. -->
+        <receiver
+            android:name=".UpdateRestoreReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Change the PIN. Only reachable from the app list. -->
         <activity

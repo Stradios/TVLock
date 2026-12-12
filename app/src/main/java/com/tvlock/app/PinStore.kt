@@ -104,6 +104,13 @@ class PinStore(context: Context) {
         prefs.edit().putString(KEY_SKIPPED_VERSION, version).apply()
     }
 
+    /** Set just before an in-app update starts: switch the app lock service back on afterwards. */
+    fun restoreAfterUpdate(): Boolean = prefs.getBoolean(KEY_RESTORE, false)
+
+    fun setRestoreAfterUpdate(restore: Boolean) {
+        prefs.edit().putBoolean(KEY_RESTORE, restore).apply()
+    }
+
     companion object {
         const val MIN_PIN_LENGTH = 4
         const val MAX_PIN_LENGTH = 6
@@ -117,6 +124,7 @@ class PinStore(context: Context) {
         private const val KEY_LOCKED = "locked_packages"
         private const val KEY_UPDATE_CHECK = "update_check"
         private const val KEY_SKIPPED_VERSION = "skipped_version"
+        private const val KEY_RESTORE = "restore_after_update"
 
         private const val HASH_ITERATIONS = 20_000
         private const val ATTEMPTS_BEFORE_LOCKOUT = 5
