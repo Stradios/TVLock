@@ -21,15 +21,35 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+
+      # Signs the APK with your own key when the repository secrets KEYSTORE_BASE64 and
+      # KEYSTORE_PASSWORD exist. Without them the APK is signed with a temporary debug key,
+      # which cannot be installed over a version built with a different key.
+      - name: Prepare signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tvlock.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/tvlock.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No signing key found. Updates over older versions will fail to install."
+          fi
+
+      - name: Build APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
+
       - name: Name the APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk TV.Lock.apk
+        run: cp app/build/outputs/apk/release/app-release.apk TV.Lock.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: TVLock-apk
           path: TV.Lock.apk
-      # When a version tag (for example V1.1) is pushed, attach TV.Lock.apk to its release.
+
+      # When a version tag (for example V1.2) is pushed, attach TV.Lock.apk to its release.
       # If the release already exists (made on the GitHub website), the APK is added to it.
       # Otherwise a release is created automatically.
       - name: Publish to release

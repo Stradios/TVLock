@@ -30,6 +30,37 @@
     <string name="btn_allow_overlay">Allow TV Lock to appear on top of apps</string>
     <string name="settings_unavailable">This screen is not available on your TV. See the README for another way.</string>
 
+    <!-- Change PIN -->
+    <string name="btn_change_pin">Change PIN</string>
+    <string name="change_pin_verify_title">Enter your current PIN</string>
+    <string name="change_pin_verify_hint">Enter your current PIN to change it</string>
+    <string name="change_pin_new_title">Choose a new PIN</string>
+    <string name="pin_changed">PIN changed</string>
+
+    <!-- Updates -->
+    <string name="btn_check_updates">Check for updates</string>
+    <string name="auto_check_on">Auto-check for updates: ON</string>
+    <string name="auto_check_off">Auto-check for updates: OFF</string>
+    <string name="checking_updates">Checking for updates…</string>
+    <string name="update_check_failed">Could not check for updates. Check the TV\'s internet connection.</string>
+    <string name="up_to_date">You have the latest version (%1$s).</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_available_message">TV Lock %1$s is available. You have %2$s.\n\nDo you want to update now?</string>
+    <string name="btn_update_now">Update now</string>
+    <string name="btn_not_now">Not now</string>
+    <string name="downloading_update">Downloading update</string>
+    <string name="downloading_unknown">Downloading…</string>
+    <string name="download_failed">The download failed. Please try again.</string>
+    <string name="allow_install">Allow TV Lock to install apps, then press Update now again.</string>
+
+    <!-- Support -->
+    <string name="btn_support">Support on Ko-fi</string>
+    <string name="support_title">Support TV Lock</string>
+    <string name="support_message">TV Lock is free. If you like it, you can support the developer on Ko-fi. Scan the code with your phone camera.</string>
+    <string name="btn_open_link">Open link</string>
+    <string name="btn_close">Close</string>
+    <string name="no_browser">No browser found on this TV. Use the QR code instead.</string>
+
     <!-- Lock screen -->
     <string name="lock_title_format">%1$s is locked</string>
     <string name="lock_subtitle">Enter the PIN to open this app</string>

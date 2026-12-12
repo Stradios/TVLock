@@ -8,6 +8,17 @@
         <item name="android:textColorSecondary">@color/text_secondary</item>
     </style>
 
+    <!-- Smaller button used for the actions row on the app list. -->
+    <style name="ActionButton" parent="PinKey">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_marginStart">0dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
     <!-- Big, remote-friendly button used for the number pad and other actions. -->
     <style name="PinKey">
         <item name="android:layout_width">84dp</item>

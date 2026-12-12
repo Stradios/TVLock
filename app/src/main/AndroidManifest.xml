@@ -11,6 +11,10 @@
     <!-- Lets the PIN screen appear on top of a locked app. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
+    <!-- Used only to look for a new version on GitHub and to download it. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- Needed to list the apps installed on the TV (Android 11+ package visibility). -->
     <queries>
         <intent>
@@ -42,6 +46,14 @@
             <action android:name="android.intent.action.UNINSTALL_PACKAGE" />
             <data android:scheme="package" />
         </intent>
+        <intent>
+            <action android:name="android.settings.MANAGE_UNKNOWN_APP_SOURCES" />
+            <data android:scheme="package" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/vnd.android.package-archive" />
+        </intent>
     </queries>
 
     <application
@@ -67,6 +79,23 @@
         <activity
             android:name=".AppListActivity"
             android:exported="false" />
+
+        <!-- Change the PIN. Only reachable from the app list. -->
+        <activity
+            android:name=".ChangePinActivity"
+            android:exported="false"
+            android:excludeFromRecents="true" />
+
+        <!-- Hands the downloaded update to the Android installer. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <!-- The PIN screen shown on top of a locked app. -->
         <activity

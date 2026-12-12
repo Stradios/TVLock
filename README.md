@@ -13,8 +13,8 @@ A simple PIN lock for apps on Android TV / Google TV. Pick apps (like YouTube) f
 
 1. Install Android Studio (free) on a computer.
 2. Choose **File > Open** and select this `TVLock` folder. Let Gradle sync finish (it downloads what it needs and creates the Gradle wrapper).
-3. Choose **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
-4. When it finishes, click **locate**. The file is `app/build/outputs/apk/debug/app-debug.apk`.
+3. Choose **Build > Generate Signed App Bundle / APK > APK**, or run `gradle assembleRelease`.
+4. When it finishes, click **locate**. The file is `app/build/outputs/apk/release/app-release.apk`.
 
 ## Install on the TV
 
@@ -35,6 +35,23 @@ adb install TV.Lock.apk
 4. Go through the list with the D-pad and press OK on every app that should need a PIN, for example YouTube. The switch turns on and the row says "Needs PIN".
 
 The status box at the top turns green when everything is switched on.
+
+## Change the PIN
+
+In the app list press **Change PIN**. Enter your current PIN, then the new PIN twice. Your locked apps are kept.
+
+## Updates
+
+TV Lock looks at the latest release on GitHub when you open the app list. If there is a newer version it asks **Update now?** (or **Not now**, which stops it asking again for that version).
+
+- **Check for updates** checks right away.
+- **Auto-check for updates: ON/OFF** turns the automatic check off. Nothing is then sent over the internet.
+- The first time, Android asks you to allow TV Lock to install apps.
+- Updates only install over the previous version if both were signed with the same key. The GitHub build uses the key stored in the repository secrets `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD`. Keep a backup of that key.
+
+## Support
+
+Press **Support on Ko-fi** in the app list to see a QR code and the link: https://ko-fi.com/stradiostv
 
 ## How it behaves
 

@@ -89,6 +89,21 @@ class PinStore(context: Context) {
         prefs.edit().putStringSet(KEY_LOCKED, updated).apply()
     }
 
+    // ------------------------------------------------------------ Updates
+
+    fun updateCheckEnabled(): Boolean = prefs.getBoolean(KEY_UPDATE_CHECK, true)
+
+    fun setUpdateCheckEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_UPDATE_CHECK, enabled).apply()
+    }
+
+    /** The version the person answered "Not now" to, so it is not offered again automatically. */
+    fun skippedVersion(): String = prefs.getString(KEY_SKIPPED_VERSION, "") ?: ""
+
+    fun setSkippedVersion(version: String) {
+        prefs.edit().putString(KEY_SKIPPED_VERSION, version).apply()
+    }
+
     companion object {
         const val MIN_PIN_LENGTH = 4
         const val MAX_PIN_LENGTH = 6
@@ -100,6 +115,8 @@ class PinStore(context: Context) {
         private const val KEY_FAILS = "failed_attempts"
         private const val KEY_LOCKED_UNTIL = "locked_until"
         private const val KEY_LOCKED = "locked_packages"
+        private const val KEY_UPDATE_CHECK = "update_check"
+        private const val KEY_SKIPPED_VERSION = "skipped_version"
 
         private const val HASH_ITERATIONS = 20_000
         private const val ATTEMPTS_BEFORE_LOCKOUT = 5

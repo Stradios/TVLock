@@ -1,6 +1,7 @@
 package com.tvlock.app
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
@@ -13,12 +14,15 @@ import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.content.FileProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import java.io.File
 import kotlin.concurrent.thread
 
 /**
- * The settings screen: pick which apps need a PIN, and check that protection is switched on.
+ * The settings screen: pick which apps need a PIN, change the PIN, check for updates and
+ * see that protection is switched on.
  * It can only be reached through MainActivity (PIN first) and closes itself when you leave it,
  * so coming back always asks for the PIN again.
  */
@@ -33,9 +37,15 @@ class AppListActivity : Activity() {
     private lateinit var statusText: TextView
     private lateinit var btnService: Button
     private lateinit var btnOverlay: Button
+    private lateinit var btnAutoCheck: Button
     private lateinit var loadingText: TextView
     private lateinit var recycler: RecyclerView
     private var leftForSettingsAt = 0L
+
+    /** True while one of our own screens (Change PIN) is open on top of this one. */
+    private var inAppTrip = false
+    private var checkingForUpdate = false
+    private var dialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,6 +59,7 @@ class AppListActivity : Activity() {
         statusText = findViewById(R.id.statusText)
         btnService = findViewById(R.id.btnService)
         btnOverlay = findViewById(R.id.btnOverlay)
+        btnAutoCheck = findViewById(R.id.btnAutoCheck)
         loadingText = findViewById(R.id.loadingText)
         recycler = findViewById(R.id.appList)
         recycler.layoutManager = LinearLayoutManager(this)
@@ -65,12 +76,34 @@ class AppListActivity : Activity() {
                 null
             )
         }
+        findViewById<Button>(R.id.btnChangePin).setOnClickListener {
+            inAppTrip = true
+            startActivity(Intent(this, ChangePinActivity::class.java))
+        }
+        findViewById<Button>(R.id.btnCheckUpdates).setOnClickListener { checkForUpdates(manual = true) }
+        btnAutoCheck.setOnClickListener {
+            store.setUpdateCheckEnabled(!store.updateCheckEnabled())
+            showAutoCheckState()
+        }
+        findViewById<Button>(R.id.btnSupport).setOnClickListener {
+            dialog?.dismiss()
+            dialog = Support.show(this)
+        }
 
+        showAutoCheckState()
         loadApps()
+        if (store.updateCheckEnabled()) checkForUpdates(manual = false)
     }
 
     override fun onStart() {
         super.onStart()
+        if (isFinishing) return
+        // Change PIN was left in the middle (Home, standby): the session has ended.
+        if (!Session.unlocked) {
+            sendBackToPinScreen()
+            return
+        }
+        inAppTrip = false
         if (leftForSettingsAt != 0L) {
             val away = SystemClock.elapsedRealtime() - leftForSettingsAt
             leftForSettingsAt = 0L
@@ -86,11 +119,12 @@ class AppListActivity : Activity() {
     override fun onStop() {
         super.onStop()
         // Leaving this screen (Home, standby, another app) closes it, so the PIN is needed again.
-        // The one exception is a short trip to the system settings to switch permissions on.
-        if (leftForSettingsAt == 0L) finish()
+        // The exceptions are a short trip to the system settings or to our own Change PIN screen.
+        if (leftForSettingsAt == 0L && !inAppTrip) finish()
     }
 
     override fun onDestroy() {
+        dialog?.dismiss()
         if (isFinishing) Session.unlocked = false
         super.onDestroy()
     }
@@ -99,6 +133,12 @@ class AppListActivity : Activity() {
         Session.unlocked = false
         startActivity(Intent(this, MainActivity::class.java))
         finish()
+    }
+
+    private fun showAutoCheckState() {
+        btnAutoCheck.setText(
+            if (store.updateCheckEnabled()) R.string.auto_check_on else R.string.auto_check_off
+        )
     }
 
     private fun refreshStatus() {
@@ -142,6 +182,102 @@ class AppListActivity : Activity() {
         Toast.makeText(this, R.string.settings_unavailable, Toast.LENGTH_LONG).show()
     }
 
+    // ------------------------------------------------------------ Updates
+
+    /**
+     * Looks on GitHub for a newer release. [manual] is true when the person pressed the button:
+     * then every outcome is reported, and a version they said "Not now" to is offered again.
+     */
+    private fun checkForUpdates(manual: Boolean) {
+        if (checkingForUpdate) return
+        checkingForUpdate = true
+        if (manual) Toast.makeText(this, R.string.checking_updates, Toast.LENGTH_SHORT).show()
+
+        thread {
+            val release = UpdateChecker.fetchLatest()
+            runOnUiThread {
+                checkingForUpdate = false
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val installed = UpdateChecker.installedVersion(this)
+                if (release == null) {
+                    if (manual) Toast.makeText(this, R.string.update_check_failed, Toast.LENGTH_LONG).show()
+                    return@runOnUiThread
+                }
+                if (!UpdateChecker.isNewer(release.version, installed)) {
+                    if (manual) {
+                        Toast.makeText(this, getString(R.string.up_to_date, installed), Toast.LENGTH_LONG).show()
+                    }
+                    return@runOnUiThread
+                }
+                if (!manual && store.skippedVersion() == release.version) return@runOnUiThread
+                showUpdateDialog(release, installed)
+            }
+        }
+    }
+
+    private fun showUpdateDialog(release: UpdateChecker.Release, installed: String) {
+        dialog?.dismiss()
+        dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.update_available_title)
+            .setMessage(getString(R.string.update_available_message, release.version, installed))
+            .setPositiveButton(R.string.btn_update_now) { _, _ -> startUpdate(release) }
+            .setNegativeButton(R.string.btn_not_now) { _, _ -> store.setSkippedVersion(release.version) }
+            .show()
+    }
+
+    private fun startUpdate(release: UpdateChecker.Release) {
+        // Android asks the person to allow installing from this app once.
+        if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+            Toast.makeText(this, R.string.allow_install, Toast.LENGTH_LONG).show()
+            openSystemScreen(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")),
+                null
+            )
+            return
+        }
+
+        val progress = AlertDialog.Builder(this)
+            .setTitle(R.string.downloading_update)
+            .setMessage(R.string.downloading_unknown)
+            .setCancelable(false)
+            .create()
+        dialog?.dismiss()
+        dialog = progress
+        progress.show()
+
+        thread {
+            val file = File(cacheDir, "updates/TV.Lock.apk")
+            val downloaded = UpdateChecker.download(release.apkUrl, file) { percent ->
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        progress.setMessage(
+                            if (percent >= 0) "$percent%" else getString(R.string.downloading_unknown)
+                        )
+                    }
+                }
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                progress.dismiss()
+                if (downloaded && UpdateChecker.looksValid(this, file)) {
+                    installApk(file)
+                } else {
+                    Toast.makeText(this, R.string.download_failed, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun installApk(file: File) {
+        val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+        val install = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        openSystemScreen(install, null)
+    }
+
+    // ----------------------------------------------------------- App list
+
     private fun loadApps() {
         thread {
             val entries = queryApps()
@@ -159,7 +295,7 @@ class AppListActivity : Activity() {
         }
     }
 
-    /** Every app that has an icon on the TV home screen, plus the system Settings app. */
+    /** Every app that has an icon on the TV home screen. */
     private fun queryApps(): List<AppEntry> {
         val pm = packageManager
         val locked = store.lockedPackages()
