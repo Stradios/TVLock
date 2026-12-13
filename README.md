@@ -3,6 +3,20 @@
 
 A simple PIN lock for apps on Android TV / Google TV. Pick apps (like YouTube) from a list, and they ask for a PIN every time they are opened.
 
+## Screenshots
+
+The list of apps. Locked apps show **Needs PIN**:
+
+<img src="docs/screenshots/app-list.png" alt="App list with YouTube locked" width="720">
+
+Settings: change the PIN, check for updates, and switch the app lock on or off:
+
+<img src="docs/screenshots/settings.png" alt="Settings panel" width="720">
+
+What you see when someone opens a locked app:
+
+<img src="docs/screenshots/pin-screen.png" alt="PIN screen shown over a locked app" width="720">
+
 ## Download
 
 1. Open the [latest release](https://github.com/Stradios/TVLock/releases/latest).
