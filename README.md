@@ -78,6 +78,18 @@ After that, when you update from inside TV Lock, the service is switched back on
 
 Without this step everything still works, but after an update you may have to press **App lock service** (and **Appear on top of apps**) once to switch them on again.
 
+## If the app lock service switches itself off (Android 13 and newer)
+
+Android blocks apps that were installed from a downloaded file from using accessibility services. The symptom: you switch **App lock service** on and it jumps back to off a second later. Updates inside TV Lock are installed the way app stores do it to avoid this (from version 1.5).
+
+If it still happens, for example after updating from an older version, run this once from your computer (TV connected with ADB), then switch the service on again:
+
+```
+adb shell appops set com.tvlock.app ACCESS_RESTRICTED_SETTINGS allow
+```
+
+If more than one device is connected, add `-s <TV-IP-address>:<port>` after `adb`.
+
 ## How it behaves
 
 - Opening TV Lock always asks for the PIN first.

@@ -93,6 +93,11 @@
             </intent-filter>
         </receiver>
 
+        <!-- Receives the result of an update installed through the PackageInstaller. -->
+        <receiver
+            android:name=".InstallResultReceiver"
+            android:exported="false" />
+
         <!-- Change the PIN. Only reachable from the app list. -->
         <activity
             android:name=".ChangePinActivity"

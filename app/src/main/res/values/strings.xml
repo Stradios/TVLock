@@ -65,6 +65,7 @@
     <string name="downloading_update">Downloading update</string>
     <string name="downloading_unknown">Downloading…</string>
     <string name="download_failed">The download failed. Please try again.</string>
+    <string name="install_failed">The update could not be installed. %1$s</string>
     <string name="allow_install">Allow TV Lock to install apps, then press Update now again.</string>
 
     <!-- Support -->
