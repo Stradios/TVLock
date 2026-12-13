@@ -42,6 +42,9 @@ class AppListActivity : Activity() {
     private lateinit var btnAutoCheck: Button
     private lateinit var loadingText: TextView
     private lateinit var recycler: RecyclerView
+    private lateinit var mainContent: View
+    private lateinit var settingsPanel: View
+    private lateinit var btnSettings: Button
     private var leftForSettingsAt = 0L
 
     /** True while one of our own screens (Change PIN) is open on top of this one. */
@@ -68,6 +71,15 @@ class AppListActivity : Activity() {
         loadingText = findViewById(R.id.loadingText)
         recycler = findViewById(R.id.appList)
         recycler.layoutManager = LinearLayoutManager(this)
+
+        mainContent = findViewById(R.id.mainContent)
+        settingsPanel = findViewById(R.id.settingsPanel)
+        btnSettings = findViewById(R.id.btnSettings)
+        // Always the version that is installed, so it is right after every update.
+        findViewById<TextView>(R.id.versionText).text =
+            getString(R.string.current_version, UpdateChecker.installedVersion(this))
+        btnSettings.setOnClickListener { showSettings(true) }
+        findViewById<Button>(R.id.btnSettingsBack).setOnClickListener { showSettings(false) }
 
         btnService.setOnClickListener { onServiceButton() }
         btnOverlay.setOnClickListener {
@@ -128,6 +140,28 @@ class AppListActivity : Activity() {
         dialog?.dismiss()
         if (isFinishing) Session.unlocked = false
         super.onDestroy()
+    }
+
+    /** Shows the Settings panel in place of the app list, or goes back to the list. */
+    private fun showSettings(show: Boolean) {
+        settingsPanel.visibility = if (show) View.VISIBLE else View.GONE
+        mainContent.visibility = if (show) View.GONE else View.VISIBLE
+        if (show) {
+            findViewById<Button>(R.id.btnChangePin).requestFocus()
+        } else {
+            btnSettings.requestFocus()
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        // Back closes the Settings panel first.
+        if (::settingsPanel.isInitialized && settingsPanel.visibility == View.VISIBLE) {
+            showSettings(false)
+        } else {
+            @Suppress("DEPRECATION")
+            super.onBackPressed()
+        }
     }
 
     private fun sendBackToPinScreen() {
@@ -382,9 +416,14 @@ class AppListActivity : Activity() {
                 recycler.adapter = AppAdapter(entries) { entry ->
                     store.setLocked(entry.packageName, entry.locked)
                 }
-                // With nothing to fix above the list, start with the first app selected.
-                if (protectionComplete) {
-                    recycler.post { recycler.getChildAt(0)?.requestFocus() }
+                // Everything on: start with the first app selected. Otherwise start on the
+                // Settings button, where the missing permission can be switched on.
+                if (settingsPanel.visibility != View.VISIBLE) {
+                    if (protectionComplete) {
+                        recycler.post { recycler.getChildAt(0)?.requestFocus() }
+                    } else {
+                        btnSettings.requestFocus()
+                    }
                 }
             }
         }

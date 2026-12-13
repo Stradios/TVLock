@@ -24,11 +24,17 @@
     <string name="state_locked">Needs PIN</string>
     <string name="state_open">Open</string>
     <string name="status_on">Protection is ON. Locked apps ask for the PIN every time they are opened.</string>
-    <string name="status_service_off">Protection is OFF. Turn on the app lock service so locked apps can ask for the PIN.</string>
-    <string name="status_overlay_off">Almost done: allow TV Lock to appear on top of other apps. Without this, the PIN screen may not show on some TVs.</string>
+    <string name="status_service_off">Protection is OFF. Open Settings and turn on the app lock service so locked apps can ask for the PIN.</string>
+    <string name="status_overlay_off">Almost done: open Settings and allow TV Lock to appear on top of other apps. Without this, the PIN screen may not show on some TVs.</string>
     <string name="btn_enable_service">Turn on the app lock service</string>
     <string name="btn_allow_overlay">Allow TV Lock to appear on top of apps</string>
     <string name="settings_unavailable">This screen is not available on your TV. See the README for another way.</string>
+
+    <!-- Settings panel and version -->
+    <string name="btn_settings">Settings</string>
+    <string name="settings_title">Settings</string>
+    <string name="btn_back">Back</string>
+    <string name="current_version">You\'re on current version %1$s</string>
 
     <!-- Protection toggles -->
     <string name="service_on">App lock service: ON</string>
