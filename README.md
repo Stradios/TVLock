@@ -97,6 +97,10 @@ Open **Settings** and switch on **App lock service** again. To avoid this, see *
 
 TV Lock is free. If you like it, press **Support on Ko-fi** in the app, or visit https://ko-fi.com/stradiostv
 
+## License
+
+TV Lock is open source under the [MIT License](LICENSE). Copyright (c) 2026 Stradios. You may use, copy, modify and share it, as long as the copyright notice stays. It comes with no warranty.
+
 ---
 
 ## Advanced
